@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DORM LIBRARY — C++ WebAssembly Presentation</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-orange: #d29922;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Навігація зверху */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 28px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .dot.active { background: var(--accent); }
+
+    /* Контейнер слайдів */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { font-size: 40px; margin-bottom: 16px; line-height: 1.2; }
+    h2 { font-size: 26px; margin-bottom: 20px; color: var(--accent); }
+    p.subtitle { font-size: 18px; color: var(--muted); line-height: 1.6; max-width: 720px; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      font-family: monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: var(--accent-green);
+      font-family: monospace;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card ul { padding-left: 18px; margin-top: 8px; }
+    .card li { margin-bottom: 6px; }
+
+    code {
+      background: rgba(110, 118, 129, 0.25);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Consolas", monospace;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* Стилі термінала на 5-му слайді */
+    .terminal-wrap {
+      background: #090c10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .terminal-bar {
+      background: var(--surface);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .terminal-actions { display: flex; gap: 8px; }
+
+    .btn-sm {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-sm:hover { background: #30363d; }
+
+    #output {
+      height: 390px;
+      padding: 16px;
+      overflow-y: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #d0d7de;
+      white-space: pre;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: #161b22;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .prompt-sign {
+      color: var(--accent-green);
+      font-family: monospace;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    #stdin-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: "Consolas", monospace;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #stdin-input:disabled { opacity: 0.4; }
+
+    /* Нижня панель керування слайдами */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .nav-btn.secondary {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .slide-counter { font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">DORM LIBRARY // C++ → WebAssembly</div>
+  <div class="dots" id="dots"></div>
+</header>
+
+<main>
+  <!-- СЛАЙД 1: Титульний -->
+  <section class="slide active">
+    <div class="badge">C++17 • Manual Memory • Emscripten WASM</div>
+    <h1>Система управління гуртожитською бібліотекою</h1>
+    <p class="subtitle">
+      Консольний застосунок на C++ з ручним управлінням динамічною пам'яттю,
+      власними структурами даних та історією операцій, скомпільований безпосередньо у браузер без зміни вихідного коду.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>10 функцій меню</h3>
+        <p>Повний цикл роботи: додавання книг, пошук, видача, повернення, облік боржників, рейтинг популярності та відкат дій.</p>
+      </div>
+      <div class="card">
+        <h3>Нуль зовнішніх бібліотек</h3>
+        <p>Лише стандартні заголовки <code>&lt;iostream&gt;</code>, <code>&lt;iomanip&gt;</code>, <code>&lt;string&gt;</code> та <code>&lt;cctype&gt;</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Запуск у браузері</h3>
+        <p>Працює через WebAssembly із перехопленням <code>std::cout</code> та <code>std::getline</code> у реальному часі.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 2: Архітектура та структури даних -->
+  <section class="slide">
+    <h2>Архітектура та структури даних</h2>
+    <p class="subtitle">Уся система об'єднана в структуру <code>LibrarySystem</code> та не використовує STL-контейнерів — усі структури написані вручну.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>BookCatalog (Динамічний масив)</h3>
+        <ul>
+          <li>Вказівник <code>Book* items</code> із автоматичним подвоєнням місткості (<code>resizeCatalog</code>, початково 4).</li>
+          <li>Автоінкремент унікального <code>nextId</code>.</li>
+          <li>Зберігає загальну та вільну кількість примірників і лічильник видач.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>LoanList (Двозв'язний список)</h3>
+        <ul>
+          <li>Вузли <code>LoanNode</code> з вказівниками <code>prev</code> та <code>next</code>.</li>
+          <li>Швидке додавання в кінець (<code>tail</code>) за O(1) та видалення будь-якого запису при поверненні книги.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>UndoStack (Зв'язний стек)</h3>
+        <ul>
+          <li>Вершина <code>UndoNode* top</code> зберігає тип операції (<code>BORROW</code> або <code>RETURN</code>).</li>
+          <li>Дозволяє послідовно скасовувати дії та відновлювати стан каталогу й позичок.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 3: Алгоритми та бізнес-логіка -->
+  <section class="slide">
+    <h2>Ключові алгоритми та правила обліку</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Ліміти та штрафи</h3>
+        <ul>
+          <li>Максимум <strong>3 активні книги</strong> одночасно на одного читача.</li>
+          <li>Термін користування без штрафу — <strong>14 днів</strong>.</li>
+          <li>Пеня за прострочення: <strong>2 грн/день</strong>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Рекурсивний підрахунок</h3>
+        <ul>
+          <li>Функція <code>calculateTotalFineRecursive</code> рекурсивно обходить <code>LoanList</code> і сумує штрафи всіх боржників на вказаний день.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Сортування та очищення</h3>
+        <ul>
+          <li><strong>Insertion Sort</strong> (<code>sortBooksByYear</code>) впорядковує каталог за роком видання (при рівності — за ID).</li>
+          <li><code>freeLibrary</code> коректно звільняє всю виділену пам'ять при виході.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 4: Валідація вводу -->
+  <section class="slide">
+    <h2>Захист від некоректного вводу</h2>
+    <p class="subtitle">Усі дані зчитуються рядково через <code>readLine</code> і проходять сувору перевірку перед зміною стану системи.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>parseStrictInt()</h3>
+        <ul>
+          <li>Відсікає пробіли через <code>trim()</code>.</li>
+          <li>Перевіряє кожен символ через <code>isdigit</code>, блокує переповнення (до 9 цифр, межі ±2·10⁹).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Валідація рядків</h3>
+        <ul>
+          <li><code>isValidTitle</code>: латиниця, цифри та базові розділові знаки (1..60 символів).</li>
+          <li><code>isValidAuthor</code> / <code>isValidReaderName</code>: лише латинські літери, пробіли, дефіс, апостроф.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Захист цілісності</h3>
+        <ul>
+          <li>Заборона видалення книги, якщо хоча б один примірник зараз у читача.</li>
+          <li>Перевірка, що день повернення не менший за день видачі.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 5: Живий C++ термінал -->
+  <section class="slide">
+    <div class="terminal-wrap">
+      <div class="terminal-bar">
+        <span>main.cpp (WebAssembly Runtime)</span>
+        <div class="terminal-actions">
+          <button class="btn-sm" onclick="clearTerminal()">Очистити екран</button>
+          <button class="btn-sm" onclick="location.reload()">Перезапустити C++</button>
+        </div>
+      </div>
+      <pre id="output">Ініціалізація WebAssembly модуля...\n</pre>
+      <div class="input-row">
+        <span class="prompt-sign">&gt;</span>
+        <input type="text" id="stdin-input" placeholder="Очікування запуску..." disabled autocomplete="off">
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="nav-btn secondary" id="prev-btn" onclick="changeSlide(-1)">← Назад</button>
+  <span class="slide-counter" id="counter">Слайд 1 з 5</span>
+  <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">Далі →</button>
+</footer>
+
+<script>
+  // Логіка перемикання слайдів
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  let currentSlide = 0;
+
+  slides.forEach((_, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (idx === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(idx);
+    dotsContainer.appendChild(dot);
+  });
+
+  function goToSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[currentSlide].classList.remove('active');
+    dotsContainer.children[currentSlide].classList.remove('active');
+    currentSlide = index;
+    slides[currentSlide].classList.add('active');
+    dotsContainer.children[currentSlide].classList.add('active');
+
+    counterEl.textContent = `Слайд ${currentSlide + 1} з ${slides.length}`;
+    prevBtn.disabled = currentSlide === 0;
+    nextBtn.disabled = currentSlide === slides.length - 1;
+
+    if (currentSlide === slides.length - 1) {
+      const inp = document.getElementById('stdin-input');
+      if (!inp.disabled) inp.focus();
+    }
+  }
+
+  function changeSlide(delta) {
+    goToSlide(currentSlide + delta);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement.id === 'stdin-input') return;
+    if (e.key === 'ArrowRight') changeSlide(1);
+    if (e.key === 'ArrowLeft') changeSlide(-1);
+  });
+
+  // Підключення Emscripten stdin / stdout
+  const outputEl = document.getElementById('output');
+  const inputEl = document.getElementById('stdin-input');
+  let inputBuffer = [];
+  let resolveInput = null;
+
+  function appendOutput(text) {
+    outputEl.textContent += text;
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  function clearTerminal() {
+    outputEl.textContent = '';
+  }
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && resolveInput) {
+      const val = inputEl.value;
+      inputEl.value = '';
+      inputEl.disabled = true;
+      inputEl.placeholder = 'Виконання...';
+      appendOutput(val + '\n');
+
+      const encoder = new TextEncoder();
+      const bytes = encoder.encode(val + '\n');
+      for (let b of bytes) {
+        inputBuffer.push(b);
+      }
+
+      const done = resolveInput;
+      resolveInput = null;
+      done();
+    }
+  });
+
+  var Module = {
+    onRuntimeInitialized: function() {
+      outputEl.textContent = '';
+    },
+    print: function(text) {
+      appendOutput(text + '\n');
+    },
+    printErr: function(text) {
+      appendOutput('[stderr]: ' + text + '\n');
+    },
+    preRun: [function() {
+      FS.init(function stdin() {
+        if (inputBuffer.length > 0) {
+          return inputBuffer.shift();
+        }
+        return Asyncify.handleSleep(function(wakeUp) {
+          inputEl.disabled = false;
+          inputEl.placeholder = 'Введіть значення і натисніть Enter...';
+          if (currentSlide === slides.length - 1) {
+            inputEl.focus();
+          }
+          resolveInput = function() {
+            wakeUp(inputBuffer.shift());
+          };
+        });
+      });
+    }]
+  };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
