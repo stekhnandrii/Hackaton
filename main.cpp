@@ -5,7 +5,26 @@
 #include <cctype>
  
 using namespace std;
- 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+EM_ASYNC_JS(char*, js_read_line, (), {
+    const str = await window.waitForTerminalInput();
+    return stringToNewUTF8(str);
+});
+
+bool readInputLine(string& line) {
+    char* res = js_read_line();
+    if (!res) return false;
+    line = res;
+    free(res);
+    return true;
+}
+#else
+bool readInputLine(string& line) {
+    return static_cast<bool>(getline(cin, line));
+}
+#endif
 struct Book{
     int id;
     string title;
@@ -268,7 +287,7 @@ void loanListRemove(LoanList& loans, LoanNode* node){
  
 bool readLine(const string& prompt, string &line){
     cout << prompt;
-    if(!getline(cin, line)){
+    if(!readInputLine(line)){
     return false;
     } 
     return true;
@@ -879,7 +898,7 @@ int main(){
         showMenu();
 
         string line;
-        if(!getline(cin, line)){
+        if(!readInputLine(line)){
             cout << "\n";
             running = false;
             continue;
