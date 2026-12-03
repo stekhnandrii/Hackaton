@@ -9,23 +9,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #121216;
-      --surface-2: #18181e;
-      --gold: #d4af37;
-      --gold-light: #f3d578;
-      --gold-dim: rgba(212, 175, 55, 0.22);
-      --text: #f5f3ee;
-      --muted: #a1a1aa;
-      --border: rgba(212, 175, 55, 0.18);
+      --bg: #0c0d10;
+      --graphite: #14161b;
+      --graphite-2: #1a1d24;
+      --gold: #c9a84c;
+      --gold-vein: rgba(201, 168, 76, 0.24);
+      --gold-subtle: rgba(201, 168, 76, 0.12);
+      --text: #f3f4f6;
+      --text-secondary: #d1d5db;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at 80% 15%, rgba(212, 175, 55, 0.08), transparent 40%),
-                  radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.06), transparent 45%),
-                  var(--bg);
+      background-color: var(--bg);
+      /* Графітова текстура + тонкі золоті прожилки (kintsugi / marble veins) */
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0),
+        radial-gradient(rgba(201, 168, 76, 0.03) 1px, transparent 0),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%23c9a84c'%3E%3Cpath d='M-50 140 Q 240 110, 460 260 T 980 210 T 1260 320' stroke-width='0.9' stroke-opacity='0.22'/%3E%3Cpath d='M120 -20 Q 280 220, 210 460 T 420 840' stroke-width='0.7' stroke-opacity='0.16'/%3E%3Cpath d='M780 -30 Q 720 260, 890 470 T 830 850' stroke-width='0.8' stroke-opacity='0.18'/%3E%3Cpath d='M-40 620 Q 320 550, 610 660 T 1250 580' stroke-width='0.6' stroke-opacity='0.15'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 24px 24px, 36px 36px, cover;
+      background-position: 0 0, 12px 12px, center;
       color: var(--text);
       font-family: 'Inter', sans-serif;
       height: 100vh;
@@ -34,239 +40,279 @@
       flex-direction: column;
     }
 
-    /* Верхній прогрес-бар */
+    /* Тонка золота лінія прогресу */
     .progress-bar {
       position: fixed;
       top: 0; left: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--gold-light));
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 2px;
+      background: var(--gold);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 100;
     }
 
-    /* Контейнер слайдів */
     .deck {
       position: relative;
       flex: 1;
       width: 100%;
-      height: calc(100vh - 64px);
+      height: calc(100vh - 58px);
     }
 
     .slide {
       position: absolute;
       inset: 0;
-      padding: 42px 64px 28px;
+      padding: 32px 52px 24px;
       display: flex;
       flex-direction: column;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(20px) scale(0.985);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+      transform: translateY(12px);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
       overflow-y: auto;
     }
 
     .slide.active {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
-    /* Заголовки */
     .slide-tag {
-      font-size: 12px;
-      letter-spacing: 0.22em;
+      font-size: 11.5px;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-weight: 600;
     }
 
     h1 {
       font-family: 'Playfair Display', serif;
-      font-size: clamp(44px, 6vw, 72px);
+      font-size: clamp(46px, 6vw, 72px);
       font-weight: 700;
-      background: linear-gradient(135deg, #fff 20%, var(--gold-light) 65%, var(--gold) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.1;
-      margin-bottom: 18px;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      line-height: 1.08;
+      margin-bottom: 14px;
     }
 
     h2 {
       font-family: 'Playfair Display', serif;
-      font-size: clamp(26px, 3vw, 38px);
+      font-size: clamp(25px, 2.8vw, 34px);
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 22px;
+      color: #ffffff;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
     }
 
     h2::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, var(--gold-dim), transparent);
+      background: linear-gradient(90deg, var(--gold-vein), rgba(255, 255, 255, 0.04));
     }
 
     h3 {
-      font-size: 16px;
-      color: var(--gold-light);
-      margin-bottom: 10px;
+      font-size: 15.5px;
+      color: #ffffff;
+      margin-bottom: 12px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Картки та сітки */
+    h3::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      background: var(--gold);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 20px;
+      flex: 1;
     }
 
+    /* Графітові картки з ледь помітною текстурою та золотою прожилкою */
     .card {
-      background: linear-gradient(160deg, rgba(24, 24, 30, 0.92), rgba(14, 14, 18, 0.95));
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0%, transparent 55%),
+        var(--graphite);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.25s ease, transform 0.25s ease;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
     }
 
-    .card:hover {
-      border-color: rgba(212, 175, 55, 0.45);
-      transform: translateY(-2px);
+    /* Делікатна золота прожилка у кутку картки */
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-vein), transparent);
     }
 
-    /* Списки */
-    ul.gold-list {
+    ul.min-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    ul.gold-list li {
+    ul.min-list li {
       position: relative;
-      padding-left: 20px;
+      padding-left: 18px;
       line-height: 1.55;
-      color: #e4e4e7;
-      font-size: 15px;
+      color: var(--text-secondary);
+      font-size: 15.5px;
     }
 
-    ul.gold-list li::before {
-      content: "◆";
+    ul.min-list li::before {
+      content: "";
       position: absolute;
       left: 0;
-      top: 1px;
-      color: var(--gold);
-      font-size: 11px;
+      top: 9px;
+      width: 6px;
+      height: 1.5px;
+      background: var(--gold);
+    }
+
+    ul.min-list li b {
+      color: #ffffff;
+      font-weight: 600;
     }
 
     /* Титульний слайд */
     .hero {
       margin: auto 0;
-      max-width: 980px;
+      max-width: 960px;
     }
 
     .hero-meta {
       display: inline-flex;
-      gap: 18px;
-      padding: 10px 18px;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      background: rgba(212, 175, 55, 0.06);
-      margin-bottom: 26px;
+      border-radius: 8px;
+      background: var(--graphite);
+      margin-bottom: 22px;
       font-size: 14px;
+      color: var(--text-secondary);
     }
 
-    .hero-meta span b { color: var(--gold-light); }
+    .hero-meta b {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      font-weight: 400;
+    }
 
     .hero-desc {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1.7;
-      color: #d4d4d8;
-      border-left: 3px solid var(--gold);
-      padding-left: 22px;
-      margin-top: 14px;
+      color: var(--text);
+      border-left: 2px solid var(--gold);
+      padding: 14px 22px;
+      background: rgba(20, 22, 27, 0.72);
+      border-radius: 0 10px 10px 0;
     }
 
     /* Таблиці */
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      background: rgba(18, 18, 22, 0.85);
+      font-size: 14px;
+      background: var(--graphite);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
     }
 
     th {
       text-align: left;
       padding: 11px 14px;
-      background: rgba(212, 175, 55, 0.12);
-      color: var(--gold-light);
+      background: var(--graphite-2);
+      color: var(--text);
       font-weight: 600;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--gold-vein);
     }
 
     td {
       padding: 10px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      color: #e4e4e7;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
       vertical-align: top;
       line-height: 1.45;
     }
 
+    td b { color: #ffffff; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(212, 175, 55, 0.04); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
     .role-badge {
       display: inline-block;
       padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold-light);
+      border-radius: 5px;
+      background: var(--graphite-2);
+      border: 1px solid var(--gold-vein);
+      color: var(--text);
       font-size: 12px;
       font-weight: 500;
       white-space: nowrap;
     }
 
-    /* Компактний слайд 4 */
+    /* Слайд 4 */
     .slide-4-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.06fr 0.94fr;
       gap: 18px;
+      flex: 1;
     }
 
+    .compact-list { gap: 9px !important; }
     .compact-list li {
-      font-size: 13.5px !important;
+      font-size: 14px !important;
       line-height: 1.45 !important;
     }
 
     code {
       font-family: 'JetBrains Mono', monospace;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.1);
+      color: #f3f4f6;
+      background: var(--graphite-2);
+      border: 1px solid rgba(201, 168, 76, 0.22);
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.9em;
+      font-size: 0.88em;
     }
 
-    /* Слайд 5: Термінал C++ WASM */
+    /* Слайд 5: Мінімалістичний графітовий термінал */
     .terminal-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: #0b0b0e;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 14px;
+      background: #101115;
+      border: 1px solid var(--border);
+      border-top: 1px solid var(--gold-vein);
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.08);
-      min-height: 430px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      min-height: 440px;
     }
 
     .terminal-header {
@@ -274,7 +320,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 16px;
-      background: #141419;
+      background: var(--graphite);
       border-bottom: 1px solid var(--border);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
@@ -282,16 +328,16 @@
     }
 
     .dots { display: flex; gap: 7px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; background: #2e2e36; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #2c303a; }
     .dot.gold { background: var(--gold); }
 
     .status-pill {
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 2px 10px;
+      border-radius: 6px;
       font-size: 11.5px;
-      background: rgba(212, 175, 55, 0.15);
-      color: var(--gold-light);
-      border: 1px solid var(--border);
+      background: var(--graphite-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--gold-vein);
     }
 
     #terminal-output {
@@ -300,9 +346,9 @@
       margin: 0;
       overflow-y: auto;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #f4f4f5;
+      font-size: 14px;
+      line-height: 1.52;
+      color: #f3f4f6;
       white-space: pre-wrap;
     }
 
@@ -310,8 +356,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 18px;
-      background: #111116;
+      padding: 11px 18px;
+      background: var(--graphite);
       border-top: 1px solid var(--border);
     }
 
@@ -326,62 +372,62 @@
       background: transparent;
       border: none;
       outline: none;
-      color: #fff;
+      color: #ffffff;
       font-family: 'JetBrains Mono', monospace;
       font-size: 14px;
     }
 
     /* Нижня панель навігації */
     .nav-bar {
-      height: 64px;
-      padding: 0 40px;
+      height: 58px;
+      padding: 0 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-top: 1px solid var(--border);
-      background: rgba(9, 9, 11, 0.92);
+      background: rgba(12, 13, 16, 0.92);
       backdrop-filter: blur(8px);
       z-index: 50;
     }
 
     .brand {
-      font-size: 13px;
-      letter-spacing: 0.12em;
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
       color: var(--muted);
       text-transform: uppercase;
     }
-    .brand b { color: var(--gold); }
+    .brand b { color: var(--text); }
 
-    .controls { display: flex; align-items: center; gap: 12px; }
+    .controls { display: flex; align-items: center; gap: 10px; }
 
     button.nav-btn {
-      background: var(--surface-2);
+      background: var(--graphite);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: 7px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
     button.nav-btn:hover {
       border-color: var(--gold);
-      color: var(--gold-light);
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+      background: var(--graphite-2);
     }
 
     .counter {
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
-      color: var(--gold-light);
-      min-width: 54px;
+      color: var(--text-secondary);
+      min-width: 52px;
       text-align: center;
     }
 
     @media (max-width: 960px) {
-      .slide { padding: 24px 20px; }
+      .slide { padding: 22px 18px; }
+      .nav-bar { padding: 0 18px; }
       .grid-2, .slide-4-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -395,12 +441,12 @@
       <div class="hero">
         <div class="slide-tag">Слайд 01 · Презентація проєкту</div>
         <div class="hero-meta">
-          <span>Назва команди: <b>SoftGear</b></span>
-          <span>|</span>
-          <span>Назва проєкту: <b>Dorm Library</b></span>
+          <span>Команда: <b>SoftGear</b></span>
+          <span style="opacity:0.35">|</span>
+          <span>Проєкт: <b>Dorm Library</b></span>
         </div>
         <h1>Dorm Library</h1>
-        <p style="font-size: 20px; color: var(--gold-light); margin-bottom: 16px;">
+        <p class="hero-subtitle">
           Система обліку бібліотечного фонду студентського гуртожитку
         </p>
         <p class="hero-desc">
@@ -413,10 +459,10 @@
     <section class="slide">
       <div class="slide-tag">Слайд 02 · Контекст та цілі</div>
       <h2>Проблема клієнта та мета команди</h2>
-      <div class="grid-2" style="margin-top: 12px;">
+      <div class="grid-2">
         <div class="card">
           <h3>Проблема клієнта (Бібліотека студентського гуртожитку)</h3>
-          <ul class="gold-list">
+          <ul class="min-list">
             <li>Відсутність автоматизованого та прозорого обліку книгообігу (вільних і виданих примірників).</li>
             <li>Складність контролю дисципліни повернення книг, підрахунку днів прострочення та штрафів.</li>
             <li>Ризик накопичення великої кількості книг в одного читача та людських помилок під час ручного обліку без можливості безпечно скасувати дію.</li>
@@ -424,7 +470,7 @@
         </div>
         <div class="card">
           <h3>Мета команди</h3>
-          <ul class="gold-list">
+          <ul class="min-list">
             <li>Створити реальне рішення для розв’язання проблеми клієнта.</li>
             <li>Реалізація усіх 10 функцій меню згідно із замовленням.</li>
             <li>Використання всіх 6 пунктів Tech Contract.</li>
@@ -442,7 +488,7 @@
         <thead>
           <tr>
             <th style="width: 22%;">Учасник команди</th>
-            <th style="width: 24%;">Роль у проєкті</th>
+            <th style="width: 25%;">Роль у проєкті</th>
             <th>Зона відповідальності</th>
           </tr>
         </thead>
@@ -492,17 +538,17 @@
       <h2>Функціонал, технічні рішення, Tech Contract та тестування</h2>
       <div class="slide-4-grid">
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div class="card" style="padding: 16px 18px;">
+          <div class="card" style="padding: 16px 20px;">
             <h3>Функціонал меню (виконано 10/10 повністю, часткових — 0)</h3>
-            <ul class="gold-list compact-list">
+            <ul class="min-list compact-list">
               <li><b>1–3. Каталог і пошук:</b> додавання книг (з об’єднанням дублікатів, роки 1450–2026), табличний вивід усіх книг, регістронезалежний пошук за назвою/автором.</li>
               <li><b>4–6. Книгообіг і штрафи:</b> видача (ліміт 3 книги на читача), прийом книги (14 днів без штрафу, далі 2 грн/день), звіт боржників на заданий день.</li>
               <li><b>7–10. Аналітика та керування:</b> найпопулярніша книга (усі лідери), сортування за роком видання, видалення (якщо немає позичок), покроковий Undo + 0. Вихід.</li>
             </ul>
           </div>
-          <div class="card" style="padding: 16px 18px;">
+          <div class="card" style="padding: 16px 20px; flex: 1;">
             <h3>Основні технічні рішення (C++17, без STL-контейнерів)</h3>
-            <ul class="gold-list compact-list">
+            <ul class="min-list compact-list">
               <li><b><code>struct</code> та <code>enum class</code>:</b> структура <code>Book</code> із перевантаженим <code>operator&lt;&lt;</code> та типізований перелік операцій <code>OperationType { BORROW, RETURN }</code>.</li>
               <li><b>Динамічний масив (<code>BookCatalog</code>):</b> зберігання каталогу через <code>new[]</code> / <code>delete[]</code> із ручним подвоєнням <code>capacity</code>.</li>
               <li><b>Зв’язний список (<code>LoanList</code>):</b> облік активних позичок зі зв’язком через <code>bookId</code>.</li>
@@ -513,9 +559,9 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div class="card" style="padding: 16px 18px;">
+          <div class="card" style="padding: 16px 20px;">
             <h3>Tech Contract Evidence (виконано 6/6 квестів)</h3>
-            <table style="font-size: 12.5px;">
+            <table style="font-size: 13px;">
               <thead>
                 <tr>
                   <th style="width: 34px;">№</th>
@@ -533,17 +579,17 @@
               </tbody>
             </table>
           </div>
-          <div class="card" style="padding: 14px 18px;">
+          <div class="card" style="padding: 15px 20px; flex: 1;">
             <h3>Тестування та Bug Bounty</h3>
-            <p style="font-size: 13.5px; line-height: 1.5; color: #e4e4e7;">
-              <b>Процес тестування:</b> зідзвони TL та QA на кожному етапі розробки й під час merge. Фінальна перевірка Tester та поетапне виправлення багів із кожним із developer (Bug Bounty).
+            <p style="font-size: 14px; line-height: 1.55; color: var(--text-secondary);">
+              <b style="color:#ffffff;">Процес тестування:</b> зідзвони TL та QA на кожному етапі розробки й під час merge. Фінальна перевірка Tester та поетапне виправлення багів із кожним із developer (Bug Bounty).
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- СЛАЙД 5 (НОВИЙ СЛАЙД ІЗ КОМПІЛЯТОРОМ / C++ WASM КОНСОЛЛЮ) -->
+    <!-- СЛАЙД 5: ІНТЕРАКТИВНИЙ C++ КОМПІЛЯТОР / WASM КОНСОЛЬ -->
     <section class="slide">
       <div class="slide-tag">Слайд 05 · Live C++17 WebAssembly Console</div>
       <h2>Інтерактивна демонстрація — Dorm Library</h2>
@@ -554,7 +600,7 @@
             <span class="dot"></span>
             <span class="dot"></span>
           </div>
-          <span>src/dormlibrary.cpp · C++17 → WebAssembly (Emscripten)</span>
+          <span>main.cpp · C++17 → WebAssembly (Emscripten)</span>
           <span class="status-pill" id="wasmStatus">Ініціалізація WASM...</span>
         </div>
         <pre id="terminal-output"></pre>
@@ -570,17 +616,17 @@
     <section class="slide">
       <div class="slide-tag">Слайд 06 · Висновки</div>
       <h2>Підсумки розробки, труднощі та здобуті навички</h2>
-      <div class="grid-2" style="margin-top: 8px;">
+      <div class="grid-2">
         <div style="display: flex; flex-direction: column; gap: 20px;">
-          <div class="card">
+          <div class="card" style="flex: 1;">
             <h3>Результати роботи</h3>
-            <p style="font-size: 15px; line-height: 1.65; color: #e4e4e7;">
+            <p style="font-size: 15.5px; line-height: 1.65; color: var(--text-secondary);">
               Команді вдалося реалізувати усі 10 функцій та створити готову консольну програму для обліку книгообігу згідно з вимогами; проєкт опубліковано на GitHub, створено файл README та технічну специфікацію.
             </p>
           </div>
-          <div class="card">
+          <div class="card" style="flex: 1;">
             <h3>Труднощі та їх вирішення</h3>
-            <p style="font-size: 15px; line-height: 1.65; color: #e4e4e7;">
+            <p style="font-size: 15.5px; line-height: 1.65; color: var(--text-secondary);">
               Труднощі виникали через вузькі дедлайни та недостатній досвід роботи з GitHub, але ми разом їх вирішували в робочому чаті та допомагали один одному в кожній частині роботи.
             </p>
           </div>
@@ -588,7 +634,7 @@
 
         <div class="card">
           <h3>Здобуті навички (Soft Skills та практика)</h3>
-          <ul class="gold-list">
+          <ul class="min-list">
             <li>Уміння працювати із tough deadlines;</li>
             <li>Розподіл роботи, коли від вашої роботи залежить робота інших;</li>
             <li>Уміння регулярно підтримувати зв’язок для роботи над проєктом;</li>
@@ -679,6 +725,6 @@
       }
     };
   </script>
-  <script src="dormlibrary.js" onerror="document.getElementById('wasmStatus').textContent='Очікує збірки dormlibrary.js'; document.getElementById('terminal-output').textContent='Файл dormlibrary.js ще не скомпільовано.\nЗавантажте проєкт на GitHub із .github/workflows/deploy.yml — GitHub Actions автоматично скомпілює src/dormlibrary.cpp у WebAssembly.';"></script>
+  <script src="dormlibrary.js" onerror="document.getElementById('wasmStatus').textContent='Очікує збірки dormlibrary.js'; document.getElementById('terminal-output').textContent='Файл dormlibrary.js ще не скомпільовано.\nЗавантажте проєкт на GitHub із .github/workflows/main.yml — GitHub Actions автоматично скомпілює main.cpp у WebAssembly.';"></script>
 </body>
 </html>
