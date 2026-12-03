@@ -8,20 +8,27 @@ using namespace std;
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 
-EM_ASYNC_JS(char*, js_read_line, (), {
+EM_ASYNC_JS(char*, js_read_line, (const char* promptPtr), {
+    const promptText = UTF8ToString(promptPtr);
+    if (promptText) {
+        const out = document.getElementById('terminal-output');
+        out.textContent += promptText;
+        out.scrollTop = out.scrollHeight;
+    }
     const str = await window.waitForTerminalInput();
     return stringToNewUTF8(str);
 });
 
-bool readInputLine(string& line) {
-    char* res = js_read_line();
+bool readInputLine(string& line, const string& prompt = "") {
+    char* res = js_read_line(prompt.c_str());
     if (!res) return false;
     line = res;
     free(res);
     return true;
 }
 #else
-bool readInputLine(string& line) {
+bool readInputLine(string& line, const string& prompt = "") {
+    if (!prompt.empty()) cout << prompt;
     return static_cast<bool>(getline(cin, line));
 }
 #endif
@@ -286,11 +293,7 @@ void loanListRemove(LoanList& loans, LoanNode* node){
 }
  
 bool readLine(const string& prompt, string &line){
-    cout << prompt << flush;
-    if(!readInputLine(line)){
-    return false;
-    } 
-    return true;
+    return readInputLine(line, prompt);
 }
 
 void addBook(LibrarySystem& sys){
@@ -898,7 +901,7 @@ int main(){
         showMenu();
 
         string line;
-        if(!readInputLine(line)){
+        if(!readInputLine(line, "Ваш вибір: ")){
             cout << "\n";
             running = false;
             continue;
