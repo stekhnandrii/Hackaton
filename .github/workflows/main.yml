@@ -18,7 +18,7 @@ jobs:
         uses: mymindstorm/setup-emsdk@v14
       - name: Compile C++ to WASM
         run: |
-          em++ dormlibrary.cpp -o dormlibrary.js \
+          em++ main.cpp -o dormlibrary.js \
             -std=c++17 -O2 -sASYNCIFY \
             -sEXPORTED_RUNTIME_METHODS='["stringToNewUTF8"]'
       - uses: actions/upload-pages-artifact@v3
