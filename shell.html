@@ -433,10 +433,12 @@
   });
 
   // Підключення Emscripten stdin / stdout
+  // Підключення Emscripten stdin / stdout
   const outputEl = document.getElementById('output');
   const inputEl = document.getElementById('stdin-input');
-  let inputBuffer = [];
-  let resolveInput = null;
+  let inputQueue = [];
+  let isWaitingForInput = false;
+  let wakeUpCallback = null;
 
   function appendOutput(text) {
     outputEl.textContent += text;
@@ -448,22 +450,24 @@
   }
 
   inputEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && resolveInput) {
+    if (e.key === 'Enter' && isWaitingForInput) {
       const val = inputEl.value;
       inputEl.value = '';
       inputEl.disabled = true;
       inputEl.placeholder = 'Виконання...';
       appendOutput(val + '\n');
 
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(val + '\n');
-      for (let b of bytes) {
-        inputBuffer.push(b);
+      const bytes = new TextEncoder().encode(val + '\n');
+      for (const b of bytes) {
+        inputQueue.push(b);
       }
 
-      const done = resolveInput;
-      resolveInput = null;
-      done();
+      isWaitingForInput = false;
+      const resume = wakeUpCallback;
+      wakeUpCallback = null;
+      if (resume) {
+        setTimeout(() => resume(inputQueue.shift()), 0);
+      }
     }
   });
 
@@ -479,18 +483,17 @@
     },
     preRun: [function() {
       FS.init(function stdin() {
-        if (inputBuffer.length > 0) {
-          return inputBuffer.shift();
+        if (inputQueue.length > 0) {
+          return inputQueue.shift();
         }
         return Asyncify.handleSleep(function(wakeUp) {
+          isWaitingForInput = true;
+          wakeUpCallback = wakeUp;
           inputEl.disabled = false;
           inputEl.placeholder = 'Введіть значення і натисніть Enter...';
           if (currentSlide === slides.length - 1) {
             inputEl.focus();
           }
-          resolveInput = function() {
-            wakeUp(inputBuffer.shift());
-          };
         });
       });
     }]
