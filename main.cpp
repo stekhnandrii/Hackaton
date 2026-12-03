@@ -286,7 +286,7 @@ void loanListRemove(LoanList& loans, LoanNode* node){
 }
  
 bool readLine(const string& prompt, string &line){
-    cout << prompt;
+    cout << prompt << flush;
     if(!readInputLine(line)){
     return false;
     } 
